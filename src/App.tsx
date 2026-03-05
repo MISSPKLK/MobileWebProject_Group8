@@ -30,6 +30,11 @@ import '@ionic/react/css/text-alignment.css';
 import '@ionic/react/css/text-transformation.css';
 import '@ionic/react/css/flex-utils.css';
 import '@ionic/react/css/display.css';
+import ActivityList from './pages/ActivityList';
+import ActivityDetail from './pages/Activitydetail';
+import AdminScan from './pages/AdminScan';
+import AdminAddActivity from './pages/AdminAddActivity';
+
 
 /**
  * Ionic Dark Mode
@@ -61,9 +66,26 @@ const App: React.FC = () => (
           <Route path="/tab3">
             <Tab3 />
           </Route>
-          <Route exact path="/">
-            <Redirect to="/tab1" />
+
+          <Route exact path="/activities">
+            <ActivityList />
           </Route>
+
+          <Route path="/activity/:id">
+            <ActivityDetail />
+          </Route>
+
+          <Route exact path="/admin/scan">
+            <AdminScan />
+          </Route>
+
+          <Route exact path="/">
+            <Redirect to="/activities" />
+          </Route>
+
+          <Route exact path="/admin/add-activity">
+          <AdminAddActivity />
+        </Route>
         </IonRouterOutlet>
         <IonTabBar slot="bottom">
           <IonTabButton tab="tab1" href="/tab1">
