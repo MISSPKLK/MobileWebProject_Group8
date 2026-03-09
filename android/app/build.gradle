@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "th.ac.kku.volunteer"
+    namespace = "com.cpkku.kkuvolunteer"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "th.ac.kku.volunteer"
+        applicationId "com.cpkku.kkuvolunteer"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

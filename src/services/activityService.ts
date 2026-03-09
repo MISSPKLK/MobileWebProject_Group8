@@ -42,6 +42,26 @@ export const deleteActivity = async (id: string) => {
   return deleteDoc(doc(db, ACTIVITIES, id));
 };
 
+// ---- admin ค้นหากิจกรรมตามช่วงวันที่ ----
+export const getActivitiesByDateRange = async (
+  startDate: string,
+  endDate: string
+): Promise<Activity[]> => {
+
+  const q = query(
+    collection(db, ACTIVITIES),
+    where("startDate", ">=", startDate),
+    where("endDate", "<=", endDate),
+    orderBy("startDate", "asc")
+  );
+
+  const snap = await getDocs(q);
+
+  return snap.docs.map(
+    (d) => ({ id: d.id, ...d.data() } as Activity)
+  );
+};
+
 // ---- ลงทะเบียนกิจกรรม ----
 export const registerActivity = async (
   activityId: string,

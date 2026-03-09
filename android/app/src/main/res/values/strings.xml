@@ -4,4 +4,5 @@
     <string name="title_activity_main">kku-volunteer</string>
     <string name="package_name">th.ac.kku.volunteer</string>
     <string name="custom_url_scheme">th.ac.kku.volunteer</string>
+    <string name="server_client_id">450384453167-6dddp5da4khpflv6drue2pit7duh59ts.apps.googleusercontent.com</string>
 </resources>

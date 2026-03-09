@@ -1,4 +1,4 @@
-package th.ac.kku.volunteer;
+package com.cpkku.kkuvolunteer;
 
 import com.getcapacitor.BridgeActivity;
 

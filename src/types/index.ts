@@ -42,7 +42,8 @@ export interface Registration {
   name: string;
   faculty: string;
   hours: number;
-  status: "pending" | "approved" | "checked";
+
   registeredAt: string;
   checkedAt?: string;
+  status: "pending" | "approved" | "checked" | "success";
 }

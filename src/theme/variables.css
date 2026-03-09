@@ -1,2 +1,12 @@
 /* For information on how to create your own theme, please refer to:
 http://ionicframework.com/docs/theming/ */
+
+/* บังคับให้ Component ของ Ionic ทั้งหมดใช้ Sarabun */
+:root {
+  --ion-font-family: 'Sarabun', sans-serif !important;
+}
+
+/* บังคับ HTML ธรรมดาทุกตัวด้วย เผื่อเพื่อนแกไม่ได้ใช้ tag ของ Ionic */
+html, body, * {
+  font-family: 'Sarabun', sans-serif !important;
+}

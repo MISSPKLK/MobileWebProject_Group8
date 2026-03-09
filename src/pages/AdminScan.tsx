@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { IonPage, IonContent, IonInput } from "@ionic/react";
+import { IonPage, IonContent, IonHeader, IonToolbar, IonButtons, IonBackButton } from "@ionic/react";
 import { BarcodeScanner } from "@capacitor-mlkit/barcode-scanning";
 import { doc, updateDoc, getDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../services/firebase";
-import { Capacitor } from "@capacitor/core";
+
+const PRIMARY = "#8B2E1A";
 
 export default function AdminScan() {
   const [scanning, setScanning] = useState(false);
@@ -25,7 +26,7 @@ export default function AdminScan() {
       const regSnap = await getDoc(regRef);
 
       if (!regSnap.exists()) {
-        setError("ไม่พบข้อมูลการลงทะเบียนนี้ในระบบ");
+        setError("ไม่พบข้อมูลการลงทะเบียนในระบบ");
         return;
       }
 
@@ -36,6 +37,7 @@ export default function AdminScan() {
         return;
       }
 
+      // อัปเดตสถานะเป็นสำเร็จ (เช็คชื่อแล้ว)
       await updateDoc(regRef, {
         status: "success",
         checkedAt: serverTimestamp(),
@@ -43,7 +45,7 @@ export default function AdminScan() {
 
       setResult({
         success: true,
-        name: regData.name || regData.studentId || "ไม่ระบุชื่อ",
+        name: regData.userName || regData.userEmail || "ไม่ระบุชื่อ",
         activity: regData.activityTitle || "ไม่ระบุกิจกรรม",
       });
       
@@ -56,121 +58,115 @@ export default function AdminScan() {
 
   const handleScan = async () => {
     setScanning(true);
+    setError("");
     let scannedId = "";
 
     try {
-      if (!Capacitor.isNativePlatform()) {
-        scannedId = "ใส่_ID_จำลองตรงนี้เพื่อทดสอบบนเว็บ";
-        alert("รันบนเว็บ: จำลองการสแกน");
-      } else {
-        const { camera } = await BarcodeScanner.requestPermissions();
-        if (camera === 'denied' || camera === 'prompt') {
-          setError("กรุณาอนุญาตให้แอปใช้งานกล้องถ่ายรูป");
-          setScanning(false);
-          return;
-        }
+      // ขอสิทธิ์และเปิดกล้องจริงไปเลย
+      const { camera } = await BarcodeScanner.requestPermissions();
+      if (camera !== 'granted') {
+        setError("แอปต้องการสิทธิ์เข้าถึงกล้องเพื่อสแกน");
+        setScanning(false);
+        return;
+      }
 
-        const { barcodes } = await BarcodeScanner.scan();
-        if (barcodes.length > 0) {
-          scannedId = barcodes[0].rawValue || "";
-        }
+      const { barcodes } = await BarcodeScanner.scan();
+      if (barcodes.length > 0) {
+        scannedId = barcodes[0].rawValue || "";
       }
 
       if (scannedId) {
         await processCheckIn(scannedId);
-      } else {
-        setError("อ่านข้อมูลจาก QR Code ไม่ได้");
       }
     } catch (err: any) {
-      setError("ข้อผิดพลาดจากกล้อง: " + err.message);
+      setError("ระบบกล้องมีปัญหา: " + err.message);
     } finally {
       setScanning(false);
     }
   };
 
-  const handleManualSubmit = () => {
-    if (manualId.trim() === "") {
-      setError("กรุณากรอก Registration ID ก่อนกดตรวจสอบ");
-      return;
-    }
-    processCheckIn(manualId.trim());
-  };
-
   return (
     <IonPage>
-      <IonContent>
+      <IonHeader className="ion-no-border">
+        <IonToolbar style={{ "--background": PRIMARY, "--color": "#fff" }}>
+          <IonButtons slot="start">
+            <IonBackButton defaultHref="/admin" />
+          </IonButtons>
+          <div style={{ fontSize: 18, fontWeight: 600, fontFamily: "'Sarabun', sans-serif", color: "#fff", paddingLeft: 8 }}>
+            สแกนเช็คชื่ออาสาสมัคร
+          </div>
+        </IonToolbar>
+      </IonHeader>
+
+      <IonContent style={{ "--background": "#FAF5F2" }}>
         <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-        <div style={{ padding: 24, textAlign: "center", fontFamily: "'Sarabun', sans-serif" }}>
-          <h1 style={{ fontSize: 24, fontWeight: 700, color: "#8B2E1A", marginBottom: 8 }}>
-            สแกน QR เช็คชื่อ
-          </h1>
-          <div style={{ width: 48, height: 3, background: "#8B2E1A", margin: "0 auto 32px", borderRadius: 2 }} />
+        
+        <div style={{ padding: "30px 24px", textAlign: "center", fontFamily: "'Sarabun', sans-serif" }}>
+          
+          <div style={{ marginBottom: 30 }}>
+            <div style={{ fontSize: 60, marginBottom: 15 }}>QR</div>
+            <h2 style={{ fontWeight: 700, color: "#444", margin: 0 }}>พร้อมบันทึกเวลา</h2>
+            <p style={{ color: "#888", fontSize: 14, marginTop: 8 }}>วาง QR Code ให้อยู่ในกรอบสแกน</p>
+          </div>
 
           <button
             onClick={handleScan}
             disabled={scanning}
             style={{
-              background: scanning ? "#ccc" : "#8B2E1A",
-              color: "#fff", border: "none", borderRadius: 12,
-              padding: "14px 40px", fontSize: 16,
-              cursor: scanning ? "not-allowed" : "pointer",
-              fontFamily: "'Sarabun', sans-serif", fontWeight: 600,
-              width: "100%",
-              marginBottom: 20,
+              background: scanning ? "#ccc" : PRIMARY,
+              color: "#fff", border: "none", borderRadius: 16,
+              padding: "18px", fontSize: 18,
+              cursor: "pointer", fontWeight: 700,
+              width: "100%", boxShadow: "0 8px 16px rgba(139,46,26,0.15)",
+              marginBottom: 24
             }}
           >
-            {scanning ? "กำลังสแกน..." : "📷 เปิดกล้องสแกน QR"}
+            {scanning ? "กำลังเปิดกล้อง..." : "📷 เริ่มการสแกน"}
           </button>
 
-          <div style={{ background: "#f9f9f9", padding: 16, borderRadius: 12, marginBottom: 32, border: "1px solid #eee" }}>
-            <p style={{ margin: "0 0 12px", fontSize: 14, color: "#666", fontWeight: 600 }}>หรือกรอกรหัสด้วยตนเอง</p>
+          {/* ช่องกรอกมือ (Manual Input) เผื่อกล้องพังหรือแสงไม่พอ */}
+          <div style={{ background: "#fff", padding: 16, borderRadius: 12, border: "1px solid #eee" }}>
+            <p style={{ margin: "0 0 10px", fontSize: 13, color: "#999", fontWeight: 600 }}>หรือระบุรหัสด้วยตัวเอง</p>
             <div style={{ display: "flex", gap: 8 }}>
               <input
                 type="text"
-                placeholder="กรอก Registration ID..."
+                placeholder="Registration ID"
                 value={manualId}
                 onChange={(e) => setManualId(e.target.value)}
                 style={{
-                  flex: 1, padding: "10px 14px", borderRadius: 8,
-                  border: "1px solid #ccc", fontSize: 14, fontFamily: "'Sarabun', sans-serif"
+                  flex: 1, padding: "10px", borderRadius: 8,
+                  border: "1px solid #ddd", fontSize: 14, outline: "none"
                 }}
               />
               <button
-                onClick={handleManualSubmit}
+                onClick={() => processCheckIn(manualId.trim())}
                 style={{
                   background: "#333", color: "#fff", border: "none",
-                  borderRadius: 8, padding: "0 16px", fontWeight: 600,
-                  fontFamily: "'Sarabun', sans-serif", cursor: "pointer"
+                  borderRadius: 8, padding: "0 15px", fontWeight: 600
                 }}
               >
-                ตรวจสอบ
+                เช็ค
               </button>
             </div>
           </div>
 
+          {/* สรุปผลสำเร็จ */}
           {result?.success && (
-            <div style={{
-              background: "#f0fdf4", border: "2px solid #22c55e",
-              borderRadius: 14, padding: 24, marginBottom: 16,
-            }}>
-              <div style={{ fontSize: 48, marginBottom: 8 }}>✅</div>
-              <h2 style={{ fontSize: 20, fontWeight: 700, color: "#16a34a", marginBottom: 4 }}>
-                เช็คชื่อสำเร็จ!
-              </h2>
-              <p style={{ fontSize: 15, color: "#333", marginBottom: 4 }}>
-                <strong>{result.name}</strong>
-              </p>
-              <p style={{ fontSize: 13, color: "#666" }}>{result.activity}</p>
+            <div style={{ marginTop: 24, background: "#fff", borderRadius: 20, padding: 24, border: "2px solid #22c55e" }}>
+              <div style={{ fontSize: 30, color: "#22c55e", marginBottom: 10 }}>✅ บันทึกแล้ว</div>
+              <div style={{ borderTop: "1px solid #f5f5f5", paddingTop: 15 }}>
+                <p style={{ fontSize: 16, color: "#333", margin: "0 0 4px" }}><strong>{result.name}</strong></p>
+                <p style={{ fontSize: 13, color: "#666" }}>{result.activity}</p>
+              </div>
+              <button onClick={() => setResult(null)} style={{ marginTop: 15, background: "#f0fdf4", color: "#16a34a", border: "none", padding: "8px 16px", borderRadius: 8, fontWeight: 700 }}>สแกนคนถัดไป</button>
             </div>
           )}
 
+          {/* แสดง Error */}
           {error && (
-            <div style={{
-              background: "#fef2f2", border: "2px solid #ef4444",
-              borderRadius: 14, padding: 24,
-            }}>
-              <div style={{ fontSize: 40, marginBottom: 8 }}>❌</div>
-              <p style={{ fontSize: 15, color: "#dc2626", fontWeight: 600 }}>{error}</p>
+            <div style={{ marginTop: 24, background: "#fff", borderRadius: 20, padding: 24, border: "2px solid #ef4444" }}>
+              <p style={{ fontSize: 15, color: "#dc2626", fontWeight: 700, margin: 0 }}>{error}</p>
+              <button onClick={() => setError("")} style={{ marginTop: 15, background: "#fef2f2", color: "#dc2626", border: "none", padding: "8px 16px", borderRadius: 8, fontWeight: 700 }}>ปิด</button>
             </div>
           )}
         </div>

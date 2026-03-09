@@ -1,20 +1,24 @@
 import { initializeApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
-import { getStorage } from "firebase/storage";
+// รวม getAuth และ GoogleAuthProvider ไว้ในบรรทัดเดียวกัน
+import { getAuth, GoogleAuthProvider } from "firebase/auth"; 
 
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  apiKey: "AIzaSyCJrG868F_M0nQDna83ur0sOPYFlINHQlw",
+  authDomain: "kku-volunteer.firebaseapp.com",
+  projectId: "kku-volunteer",
+  storageBucket: "kku-volunteer.firebasestorage.app",
+  messagingSenderId: "450384453167",
+  appId: "1:450384453167:web:04866560fcb350e61cf0da", 
+  measurementId: "G-WQW8LHWWK7"
 };
 
+// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 
+// Export ตัวแปรต่างๆ เพื่อนำไปใช้งาน
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+export const googleProvider = new GoogleAuthProvider();
+
 export default app;
-export const storage = getStorage(app);
